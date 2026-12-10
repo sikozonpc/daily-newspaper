@@ -1,0 +1,32 @@
+{{template "top" .}}
+<header class="section-head">
+  <p class="kicker">{{.PaperName}}</p>
+  <h1>Sources</h1>
+</header>
+
+{{if .Saved}}<p class="notice">Saved {{.Saved}} {{if eq .Saved "1"}}book{{else}}books{{end}}.</p>{{end}}
+
+<p>
+  What you read and highlight tells the editor what you care about. Export your
+  highlights from Kindle, one JSON file per book, and upload them here. They are kept
+  in the bucket under <code>sources/kindle/</code>, and uploading a book again replaces it.
+</p>
+
+<form method="post" action="/sources" enctype="multipart/form-data">
+  <input type="file" name="exports" accept=".json" multiple required>
+  <button type="submit">Upload</button>
+</form>
+
+{{if .Books}}
+<ol class="contents">
+  {{range .Books}}
+  <li>
+    <strong>{{.Title}}</strong>
+    <div class="meta">Kindle · {{.Authors}} · {{len .Highlights}} highlights</div>
+  </li>
+  {{end}}
+</ol>
+{{else}}
+<p>No sources yet.</p>
+{{end}}
+{{template "bottom" .}}

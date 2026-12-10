@@ -1,0 +1,86 @@
+{{define "top"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.PaperName}}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Libre+Franklin:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root { --paper: #f6f2e8; --ink: #1b1a17; --faded: #5c5850; --rule: #1b1a17; }
+    * { box-sizing: border-box; }
+    body { margin: 0 auto; max-width: 72rem; padding: 1rem 1.5rem 4rem; background: var(--paper); color: var(--ink); font: 1.1rem/1.6 Georgia, "Times New Roman", serif; }
+    a { color: inherit; }
+    nav, .ears, .dateline, .kicker, .byline, .label, .meta, .notice, button, input {
+      font-family: "Libre Franklin", system-ui, sans-serif; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    nav { display: flex; gap: 1.5rem; justify-content: flex-end; color: var(--faded); }
+    nav a { text-decoration: none; }
+
+    .nameplate { text-align: center; margin: 0.5rem 0 2rem; }
+    .ears { display: flex; justify-content: space-between; color: var(--faded); border-bottom: 1px solid var(--rule); padding-bottom: 0.4rem; }
+    .nameplate h1 { font: 400 clamp(2.8rem, 9vw, 6rem)/1.1 "UnifrakturMaguntia", serif; margin: 0.6rem 0 0.4rem; }
+    .dateline { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--rule); border-bottom: 4px double var(--rule); padding: 0.45rem 0; }
+
+    h2, h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 900; line-height: 1.1; margin: 0.2rem 0 0.6rem; }
+    h2 a, h3 a { text-decoration: none; }
+    h2 a:hover, h3 a:hover { text-decoration: underline; }
+    .kicker { color: var(--faded); font-weight: 600; margin: 0; }
+    .deck { font: italic 400 1.15rem/1.45 "Playfair Display", Georgia, serif; margin: 0 0 0.6rem; }
+    .byline { color: var(--faded); margin: 0; }
+
+    .front { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem 2rem; border-bottom: 4px double var(--rule); padding-bottom: 2rem; }
+    .lead h2 { font-size: clamp(2rem, 4.5vw, 3.4rem); }
+    .lead .deck { font-size: 1.35rem; }
+    .editor { border-left: 1px solid var(--rule); padding-left: 2rem; }
+    .editor p { margin: 0; font-style: italic; }
+    .library { margin: 0 auto 2rem; max-width: 46rem; text-align: center; }
+    .library .label { border: 0; color: var(--faded); }
+    .library blockquote { font: italic 400 clamp(1.4rem, 3vw, 1.9rem)/1.35 "Playfair Display", Georgia, serif; margin: 0 0 0.6rem; }
+    .library blockquote::before { content: "\201C"; }
+    .library blockquote::after { content: "\201D"; }
+    .library figcaption, .your-note { font-family: "Libre Franklin", system-ui, sans-serif; font-size: 0.85rem; color: var(--faded); }
+    .your-note { margin: 0.3rem 0 0; }
+    .reading { margin-top: 1.4rem; }
+    .reading-list { margin: 0; padding-left: 1.1rem; font-style: italic; }
+    .label { font-weight: 600; border-bottom: 1px solid var(--rule); padding-bottom: 0.3rem; margin: 0 0 0.6rem; }
+    .stories { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); border-top: 1px solid var(--rule); }
+    .story { padding: 1rem 1.25rem 0.5rem; border-left: 1px solid var(--rule); margin-left: -1px; }
+    .story h3 { font-size: 1.35rem; }
+    .story .deck { font-size: 1rem; }
+
+    .full { max-width: 40rem; margin: 3.5rem auto 0; }
+    .full h2 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+    .full .byline { border-bottom: 1px solid var(--rule); padding-bottom: 0.8rem; margin-bottom: 1.2rem; }
+    .body > p:first-of-type::first-letter { float: left; font: 900 3.6em/0.8 "Playfair Display", Georgia, serif; padding: 0.08em 0.08em 0 0; }
+    .body h1, .body h2, .body h3, .body h4 { font-size: 1.25rem; margin-top: 1.6rem; }
+    .body pre { white-space: pre-wrap; font-size: 0.85rem; background: #ece6d8; padding: 0.8rem; }
+    .body blockquote { border-left: 3px solid var(--rule); margin-left: 0; padding-left: 1rem; font-style: italic; }
+    .end { text-align: center; margin-top: 2rem; }
+    .end::before { content: "\25A0"; display: block; margin-bottom: 0.6rem; }
+
+    .section-head { border-bottom: 4px double var(--rule); margin: 1rem 0 1.5rem; }
+    .section-head h1 { font: 900 2.6rem/1.1 "Playfair Display", Georgia, serif; margin: 0.2rem 0 0.6rem; }
+    .contents { padding-left: 1.2rem; }
+    .contents li { margin-bottom: 0.8rem; }
+    .meta { color: var(--faded); }
+    .notice { background: var(--ink); color: var(--paper); padding: 0.6rem 0.8rem; }
+    .empty { text-align: center; font-style: italic; }
+
+    @media (max-width: 720px) {
+      .front { grid-template-columns: 1fr; }
+      .editor { border-left: 0; padding-left: 0; }
+      .ears span:nth-child(2), .dateline span:nth-child(2) { display: none; }
+      .story { border-left: 0; border-bottom: 1px solid var(--rule); padding-left: 0; padding-right: 0; }
+    }
+  </style>
+</head>
+<body id="top">
+<nav><a href="/">Today's paper</a><a href="/sources">Sources</a></nav>
+{{end}}
+
+{{define "bottom"}}
+</body>
+</html>
+{{end}}

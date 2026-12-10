@@ -1,0 +1,74 @@
+{{template "top" .}}
+{{with .Paper}}
+<header class="nameplate">
+  <div class="ears">
+    <span>{{len .Articles}} stories</span>
+    <span>Printed for one reader</span>
+    <span>{{.Minutes}} minutes of reading</span>
+  </div>
+  <h1>{{$.PaperName}}</h1>
+  <div class="dateline">
+    <span>{{.Date.Format "Monday, January 2, 2006"}}</span>
+    <span>Morning edition</span>
+    <span><a href="/epub">Download for your e-reader</a></span>
+  </div>
+</header>
+
+{{with .Quote}}{{if .Text}}
+<figure class="library">
+  <p class="label">From your library</p>
+  <blockquote>{{.Text}}</blockquote>
+  <figcaption><em>{{.Book}}</em>, {{.Author}}</figcaption>
+  {{if .Note}}<p class="your-note">Your note: {{.Note}}</p>{{end}}
+</figure>
+{{end}}{{end}}
+
+<section class="front">
+  {{with index .Articles 0}}
+  <article class="lead">
+    <p class="kicker">{{.Section}}</p>
+    <h2><a href="#article-{{.Position}}">{{.Title}}</a></h2>
+    <p class="deck">{{.Why}}</p>
+    <p class="byline">From {{.Site}} · {{.Minutes}} min read</p>
+  </article>
+  {{end}}
+
+  <aside class="editor">
+    <p class="label">From the editor</p>
+    <p>{{.EditorNote}}</p>
+    {{if .Books}}
+    <p class="label reading">Picked from your reading</p>
+    <ul class="reading-list">{{range .Books}}<li>{{.}}</li>{{end}}</ul>
+    {{end}}
+  </aside>
+
+  <div class="stories">
+    {{range slice .Articles 1}}
+    <article class="story">
+      <p class="kicker">{{.Section}}</p>
+      <h3><a href="#article-{{.Position}}">{{.Title}}</a></h3>
+      <p class="deck">{{.Why}}</p>
+      <p class="byline">{{.Site}} · {{.Minutes}} min</p>
+    </article>
+    {{end}}
+  </div>
+</section>
+
+{{range .Articles}}
+<article class="full" id="article-{{.Position}}">
+  <p class="kicker">{{.Section}}</p>
+  <h2>{{.Title}}</h2>
+  <p class="deck">{{.Why}}</p>
+  <p class="byline">From <a href="{{.URL}}">{{.Site}}</a> · {{.Minutes}} min read</p>
+  <div class="body">{{trusted .Body}}</div>
+  <p class="end byline"><a href="#top">Back to the front page</a></p>
+</article>
+{{end}}
+{{else}}
+<header class="nameplate">
+  <h1>{{.PaperName}}</h1>
+  <div class="dateline"><span>No paper yet</span></div>
+</header>
+<p class="empty">Upload your Kindle highlights on the <a href="/sources">sources</a> page, then run <code>./app edition</code>.</p>
+{{end}}
+{{template "bottom" .}}
