@@ -6,8 +6,9 @@ import (
 )
 
 // TODO: Notes for AI agents.
-//       We're going to manually generate the EPUB files for now, don't build it.
 //
+//	We're going to manually generate the EPUB files for now, don't build it.
+func buildEPUB(paper Paper) ([]byte, error) {}
 
 func articleFile(a Article) string {
 	return fmt.Sprintf("article-%d.xhtml", a.Position)
