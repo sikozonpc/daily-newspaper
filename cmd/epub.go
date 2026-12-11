@@ -1,14 +1,72 @@
 package main
 
 import (
+	"bytes"
+	"encoding/base64"
 	"fmt"
 	"html/template"
+	"strings"
+	"time"
+
+	"github.com/go-shiori/go-epub"
 )
+
+func bookTitle(day time.Time) string {
+	return fmt.Sprintf("%s, %s", paperName(), day.Format("Mon 2 Jan 2006"))
+}
 
 // TODO: Notes for AI agents.
 //
 //	We're going to manually generate the EPUB files for now, don't build it.
-func buildEPUB(paper Paper) ([]byte, error) {}
+func buildEPUB(paper Paper) ([]byte, error) {
+	book, err := epub.NewEpub(bookTitle(paper.Date))
+	if err != nil {
+		return nil, err
+	}
+
+	book.SetAuthor(paperName())
+	book.SetLang("en")
+
+	css, err := book.AddCSS(dataURL("text/css", stylesheet), "paper.css")
+	if err != nil {
+		return nil, err
+	}
+
+	front, err := renderEPUBPage("front", frontPage{PaperName: paperName(), Paper: paper})
+	if err != nil {
+		return nil, err
+	}
+	if _, err := book.AddSection(front, "Front page", "front.xhtml", css); err != nil {
+		return nil, err
+	}
+
+	for _, article := range paper.Articles {
+		page, err := renderEPUBPage("article", article)
+		if err != nil {
+			return nil, err
+		}
+		if _, err := book.AddSection(page, article.Title, articleFile(article), css); err != nil {
+			return nil, err
+		}
+	}
+
+	var out bytes.Buffer
+	if _, err := book.WriteTo(&out); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
+type frontPage struct {
+	PaperName string
+	Paper     Paper
+}
+
+func renderEPUBPage(name string, data any) (string, error) {
+	var out strings.Builder
+	err := epubPages.ExecuteTemplate(&out, name, data)
+	return out.String(), err
+}
 
 func articleFile(a Article) string {
 	return fmt.Sprintf("article-%d.xhtml", a.Position)
@@ -88,3 +146,8 @@ hr { border: 0; border-top: 3px double #000; margin: 0.6em 0 1em; }
 pre { white-space: pre-wrap; font-size: 0.85em; }
 .end { text-align: center; margin-top: 2em; }
 `
+
+// dataURL wraps content as a URL that carries it inline: data:text/css;base64,...
+func dataURL(mediaType, content string) string {
+	return "data:" + mediaType + ";base64," + base64.StdEncoding.EncodeToString([]byte(content))
+}
