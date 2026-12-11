@@ -5,6 +5,7 @@ import (
 	"html/template"
 	"io"
 	"log/slog"
+	"mime"
 	"net/http"
 	"os"
 	"strconv"
@@ -39,6 +40,8 @@ func serve() error {
 	mux.HandleFunc("GET /up", func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("ok"))
 	})
+	mux.HandleFunc("GET /{$}", showPaper)
+	mux.HandleFunc("GET /epub", downloadEPUB)
 	mux.HandleFunc("GET /sources", showSources)
 	mux.HandleFunc("POST /sources", uploadSources)
 
@@ -52,8 +55,61 @@ func serve() error {
 	return server.ListenAndServe()
 }
 
-// The bucket is opened per request rather than at start-up so the server, and
-// its health check, still come up when the bucket is not configured.
+// The database and bucket are opened per request rather than at start-up so the
+// server, and its health check, still come up when either is not configured.
+// At one reader the extra connection per request costs nothing.
+func showPaper(w http.ResponseWriter, r *http.Request) {
+	db, err := openDB()
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	defer db.Close()
+	paper, err := latestPaper(r.Context(), db)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	render(w, "paper.html", map[string]any{
+		"PaperName": paperName(),
+		"Paper":     paper,
+	})
+}
+
+func downloadEPUB(w http.ResponseWriter, r *http.Request) {
+	db, err := openDB()
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	defer db.Close()
+	paper, err := latestPaper(r.Context(), db)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	if paper == nil {
+		http.NotFound(w, r)
+		return
+	}
+
+	b, err := openBucket(r.Context())
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	book, err := b.get(r.Context(), epubKey(paper.Date))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	// FormatMediaType quotes the name, which may hold spaces or commas.
+	name := bookTitle(paper.Date) + ".epub"
+	w.Header().Set("Content-Type", "application/epub+zip")
+	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+	w.Write(book)
+}
+
 func showSources(w http.ResponseWriter, r *http.Request) {
 	b, err := openBucket(r.Context())
 	if err != nil {
